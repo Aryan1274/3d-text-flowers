@@ -4,8 +4,8 @@ import { mulberry32 } from "./util";
 export type FlowerKind = "lotus" | "rose" | "lily" | "peony" | "aster";
 
 export const FLOWER_LIST: { id: FlowerKind; name: string; blurb: string }[] = [
-  { id: "lotus", name: "Lotus", blurb: "Frozen sacred bloom" },
   { id: "rose", name: "Rose", blurb: "Spiral of glass velvet" },
+  { id: "lotus", name: "Lotus", blurb: "Frozen sacred bloom" },
   { id: "lily", name: "Lily", blurb: "Recurved star trumpet" },
   { id: "peony", name: "Peony", blurb: "Ruffled crystal cloud" },
   { id: "aster", name: "Aster", blurb: "Radiant filament crown" },

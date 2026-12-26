@@ -16,9 +16,9 @@ import {
 } from "./ui/icons";
 
 const INITIAL: EngineState = {
-  mode: "world",
-  flower: "lotus",
-  typo: false,
+  mode: "studio",
+  flower: "rose",
+  typo: true,
   lens: true,
   cinematic: false,
   phase: "",
@@ -35,7 +35,7 @@ export default function App() {
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [mobileSheetOpen, setMobileSheetOpen] = useState(true);
+  const [sheetOpen, setSheetOpen] = useState(() => (typeof window !== "undefined" ? window.innerWidth >= 768 : true));
   const [text, setText] = useState("I love you");
   const [translateOn, setTranslateOn] = useState(true);
   const [progress, setProgress] = useState({ done: LANGS.length, total: LANGS.length });
@@ -110,7 +110,7 @@ export default function App() {
   };
   const goCustomize = () => {
     setMenuOpen(false);
-    setMobileSheetOpen(true);
+    setSheetOpen((s) => (st.typo && !inWorld ? !s : true));
     const e = eng();
     if (!e) return;
     e.setTypo(true);
@@ -240,37 +240,29 @@ export default function App() {
         </button>
       )}
 
-      {st.mode === "studio" && st.typo && (
-        <section
-          className={`glass rise absolute z-20 overflow-auto rounded-2xl p-3.5 md:bottom-6 md:left-6 md:max-h-[calc(100%-9rem)] md:w-[360px] md:p-4 ${
-            mobileSheetOpen
-              ? "bottom-16 left-3 right-3 max-h-[42vh] md:right-auto"
-              : "hidden md:block"
-          }`}
-        >
-          <div className="mb-2.5 flex items-center justify-between md:mb-3">
-            <span className="mono text-[10.5px] tracking-[0.18em] text-sky-200/85 md:text-[11px]">CUSTOMIZE · TEXT TO FLOWER</span>
-            <div className="flex items-center gap-1">
+      {st.mode === "studio" && st.typo && sheetOpen && (
+        <section className="glass rise absolute bottom-14 left-3 right-3 z-20 max-h-[34vh] overflow-auto rounded-2xl p-3 md:bottom-6 md:left-6 md:right-auto md:max-h-[calc(100%-9rem)] md:w-[350px] md:p-4">
+          <div className="mb-2 flex items-center justify-between md:mb-3">
+            <span className="mono text-[10px] tracking-[0.16em] text-sky-200/85 md:text-[11px]">CUSTOMIZE · TEXT TO FLOWER</span>
+            <div className="flex items-center gap-1.5">
               <button
-                className="rounded-lg px-2 py-1 text-[11px] text-sky-200/80 hover:text-white md:hidden"
-                onClick={() => setMobileSheetOpen(false)}
+                className="glass-btn rounded-lg px-2 py-0.5 text-[10.5px] text-sky-100/90 hover:text-white"
+                onClick={() => setSheetOpen(false)}
               >
                 Hide
               </button>
-              <button className="grid h-7 w-7 place-items-center rounded-full text-sky-200/70 hover:text-white" onClick={closeCustomize} aria-label="Close customize">
-                <IconClose size={14} />
+              <button className="grid h-6 w-6 place-items-center rounded-full text-sky-200/70 hover:text-white" onClick={closeCustomize} aria-label="Close customize">
+                <IconClose size={13} />
               </button>
             </div>
           </div>
-          <label className="mono mb-1 block text-[10px] tracking-wider text-sky-200/50">YOUR SENTENCE</label>
           <input
             value={text}
             maxLength={64}
             onChange={(e) => setText(e.target.value)}
             placeholder="I love you"
-            className="mb-2.5 w-full rounded-xl border border-sky-300/20 bg-black/40 px-3 py-2 text-[14px] text-white outline-none transition focus:border-sky-300/60 focus:shadow-[0_0_20px_rgba(90,190,255,0.25)] md:mb-3 md:py-2.5 md:text-[15px]"
+            className="mb-2 w-full rounded-xl border border-sky-300/20 bg-black/40 px-3 py-1.5 text-[13.5px] text-white outline-none transition focus:border-sky-300/60 focus:shadow-[0_0_20px_rgba(90,190,255,0.25)] md:mb-3 md:py-2.5 md:text-[15px]"
           />
-          <label className="mono mb-1.5 hidden text-[10px] tracking-wider text-sky-200/50 md:block">FLOWER TYPE</label>
           <div className="mb-2.5 hidden flex-wrap gap-1.5 md:mb-3 md:flex">
             {FLOWER_LIST.map((f) => (
               <button
@@ -283,15 +275,26 @@ export default function App() {
               </button>
             ))}
           </div>
-          <Toggle label={`Translate to ${LANGS.length} world languages`} on={translateOn} onChange={setTranslateOn} />
-          <Toggle label="Magnifying lens on hover" on={st.lens} onChange={(v) => eng()?.setLens(v)} />
-          <div className="mono mt-2.5 flex items-center justify-between border-t border-sky-300/10 pt-2.5 text-[10px] text-sky-200/55 md:mt-3 md:pt-3">
-            <span>{tick.strips.toLocaleString()} text strips</span>
+          <Toggle label={`Translate to ${LANGS.length} languages`} on={translateOn} onChange={setTranslateOn} />
+          <div className="hidden md:block">
+            <Toggle label="Magnifying lens on hover" on={st.lens} onChange={(v) => eng()?.setLens(v)} />
+          </div>
+          <div className="mono mt-2 flex items-center justify-between border-t border-sky-300/10 pt-2 text-[9.5px] text-sky-200/55 md:mt-3 md:pt-3 md:text-[10px]">
+            <span>{tick.strips.toLocaleString()} strips</span>
             <span>
-              {progress.done >= progress.total ? `${LANGS.length} languages woven` : `weaving ${progress.done}/${progress.total}`}
+              {progress.done >= progress.total ? `${LANGS.length} languages` : `weaving ${progress.done}/${progress.total}`}
             </span>
           </div>
         </section>
+      )}
+
+      {st.mode === "studio" && st.typo && !sheetOpen && (
+        <button
+          onClick={() => setSheetOpen(true)}
+          className="glass-btn rise absolute bottom-6 left-6 z-20 hidden items-center gap-2 rounded-xl px-3.5 py-2 text-xs text-sky-100 md:flex"
+        >
+          <IconPen size={14} /> Edit Text
+        </button>
       )}
 
       {st.mode === "studio" && (
@@ -318,20 +321,22 @@ export default function App() {
             </div>
 
             <div className="flex items-center gap-1 md:hidden">
-              {st.typo && !mobileSheetOpen && (
+              {st.typo && (
                 <button
-                  className="glass-btn grid h-8 w-8 place-items-center rounded-xl text-sky-100"
-                  onClick={() => setMobileSheetOpen(true)}
-                  aria-label="Edit text"
+                  data-active={sheetOpen}
+                  className="glass-btn flex h-8 items-center gap-1 rounded-xl px-2 text-[11px] text-sky-100"
+                  onClick={() => setSheetOpen((s) => !s)}
+                  aria-label="Toggle text editor"
                   title="Edit text"
                 >
-                  <IconPen size={14} />
+                  <IconPen size={13} />
+                  <span>{sheetOpen ? "Hide" : "Text"}</span>
                 </button>
               )}
               <button
                 data-active={st.cinematic}
                 onClick={() => {
-                  setMobileSheetOpen(false);
+                  setSheetOpen(false);
                   eng()?.toggleCinematic();
                 }}
                 className="cine-btn flex h-8 items-center gap-1.5 rounded-xl px-2.5 text-[11px] font-medium text-white"

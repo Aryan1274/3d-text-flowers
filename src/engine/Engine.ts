@@ -99,9 +99,9 @@ const WORLD_CAM = new THREE.Vector3(0, 2.0, 6.5);
 const WORLD_TARGET = new THREE.Vector3(0, 0.8, -3);
 
 export class Engine {
-  mode: Mode = "world";
-  flower: FlowerKind = "lotus";
-  typo = false;
+  mode: Mode = "studio";
+  flower: FlowerKind = "rose";
+  typo = true;
   lensEnabled = true;
 
   private container: HTMLElement;
@@ -131,7 +131,7 @@ export class Engine {
   private sparkles: { points: THREE.Points; mat: THREE.ShaderMaterial };
   private atlas: GlyphAtlas;
   private stripMat: THREE.ShaderMaterial;
-  private typoMix = 0;
+  private typoMix = 1;
 
   private trans: Transition | null = null;
   private cine: Cinematic | null = null;
@@ -180,7 +180,7 @@ export class Engine {
     container.appendChild(this.renderer.domElement);
 
     this.camera = new THREE.PerspectiveCamera(50, 1, 0.05, 3000);
-    this.camera.position.copy(WORLD_CAM);
+    this.camera.position.copy(STUDIO_CAM);
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
@@ -191,10 +191,10 @@ export class Engine {
     this.controls.zoomToCursor = true;
     this.controls.screenSpacePanning = true;
     this.controls.autoRotateSpeed = 0.25;
-    this.controls.target.copy(WORLD_TARGET);
+    this.controls.target.copy(CENTER);
 
     this.world = buildWorld(this.isMobile);
-    this.scene = this.world.scene;
+    this.scene = this.studio;
     this.studio.background = new THREE.Color(0x000000);
     this.studio.add(
       createParticles({ count: this.isMobile ? 650 : 1100, box: [16, 16, 16], size: 0.03, fall: 0.015, floor: -1e5, maxPx: 42, seed: 31 }),
@@ -235,7 +235,9 @@ export class Engine {
 
     this.bindEvents();
     this.resize();
-    this.configureWorld();
+    this.configureStudio();
+    this.ensureStrips(this.flower);
+    this.syncStudioVisibility();
     this.emit();
     this.clock.start();
     this.frame();
@@ -566,7 +568,7 @@ export class Engine {
   startCinematic() {
     if (this.cine) return;
     if (this.mode === "world") {
-      this.enterStudio("lotus", { typo: true, cinematic: true });
+      this.enterStudio("rose", { typo: true, cinematic: true });
       return;
     }
     if (this.trans) {
